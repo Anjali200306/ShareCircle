@@ -1,0 +1,40 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files
+*.sqlite3
+*.sqlite3-journal
+
+# User uploaded media
+media/
+
+# Django generated files
+staticfiles/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and editor files
+.idea/
+
+# Local image upload test files
+invalid_image.txt
+large_test.jpg
+large_valid_image.jpg
+
+# Local backup files
+static/css/style_backup.css

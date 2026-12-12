@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}ShareCircle | Share More. Buy Less.{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+
+            <div class="col-lg-6">
+                <div class="hero-label">
+                    <span class="status-dot"></span>
+                    A BETTER WAY TO SHARE
+                </div>
+
+                <h1 class="hero-title">
+                    Good things are
+                    <span>better when shared.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Discover useful resources in your community.
+                    Borrow what you need, lend what you can,
+                    and build meaningful connections along the way.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'browse_items' %}" class="btn btn-brand btn-lg">
+                            <i class="bi bi-search me-2"></i>Browse Items
+                        </a>
+                        <a href="{% url 'create_item' %}" class="btn btn-light-outline btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i>Share an Item
+                        </a>
+                    {% else %}
+                        <a href="#how-it-works" class="btn btn-brand btn-lg">
+                            Discover how it works <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                        <a href="#about" class="btn btn-light-outline btn-lg">Our mission</a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-note mt-4">
+                    <i class="bi bi-shield-check"></i>
+                    Designed for trusted community sharing
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="visual-orbit orbit-one"></div>
+                    <div class="visual-orbit orbit-two"></div>
+
+                    <div class="visual-center">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Community</span>
+                    </div>
+
+                    <div class="floating-card floating-card-one">
+                        <div class="floating-icon icon-book"><i class="bi bi-book"></i></div>
+                        <div>
+                            <strong>Books</strong>
+                            <small>Share knowledge</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-card floating-card-two">
+                        <div class="floating-icon icon-tools"><i class="bi bi-tools"></i></div>
+                        <div>
+                            <strong>Useful tools</strong>
+                            <small>Borrow when needed</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-card floating-card-three">
+                        <div class="floating-icon icon-tech"><i class="bi bi-laptop"></i></div>
+                        <div>
+                            <strong>Electronics</strong>
+                            <small>Make more of what you own</small>
+                        </div>
+                    </div>
+
+                    <div class="visual-caption">
+                        <i class="bi bi-heart-fill"></i>
+                        Sharing creates stronger communities
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- QUICK ACTIONS -->
+{% if user.is_authenticated %}
+<section class="section-padding">
+    <div class="container">
+        <div class="mb-4">
+            <span class="section-eyebrow">YOUR SHARECIRCLE</span>
+            <h2 class="section-title mb-2">What would you like to do?</h2>
+            <p class="section-description">Explore shared resources or contribute something useful.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'browse_items' %}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center p-3 mb-3">
+                                <i class="bi bi-search fs-3"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">Browse Items</h5>
+                            <p class="text-muted mb-0">
+                                Discover books, tools, electronics, sports equipment and other useful
+                                resources shared by your communities.
+                            </p>
+                            <span class="text-success fw-semibold d-inline-block mt-3">
+                                Explore items <i class="bi bi-arrow-right ms-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'create_item' %}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center p-3 mb-3">
+                                <i class="bi bi-plus-circle fs-3"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">Share an Item</h5>
+                            <p class="text-muted mb-0">
+                                List something you own and make it available to approved members
+                                of your selected communities.
+                            </p>
+                            <span class="text-primary fw-semibold d-inline-block mt-3">
+                                List an item <i class="bi bi-arrow-right ms-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'join_community' %}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center p-3 mb-3">
+                                <i class="bi bi-people fs-3"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">Join a Community</h5>
+                            <p class="text-muted mb-0">
+                                Connect with another residential society, college, workplace
+                                or neighbourhood using an invitation code.
+                            </p>
+                            <span class="text-warning-emphasis fw-semibold d-inline-block mt-3">
+                                Join community <i class="bi bi-arrow-right ms-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- MY COMMUNITIES -->
+{% if user.is_authenticated %}
+<section class="section-padding">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="section-eyebrow">YOUR SHARECIRCLE NETWORK</span>
+                <h2 class="section-title mb-2">My Communities</h2>
+                <p class="section-description mb-0">View your communities and manage your memberships.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'join_community' %}" class="btn btn-outline-brand">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Join Community
+                </a>
+                <a href="{% url 'create_community' %}" class="btn btn-brand">
+                    <i class="bi bi-plus-circle me-1"></i>Create Community
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-3">
+            {% for membership in user_memberships %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="rounded-circle bg-success-subtle text-success p-3">
+                                    <i class="bi bi-people-fill fs-4"></i>
+                                </div>
+                                {% if membership.role == "OWNER" %}
+                                    <span class="badge bg-success">Owner</span>
+                                {% elif membership.role == "ADMIN" %}
+                                    <span class="badge bg-primary">Admin</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Member</span>
+                                {% endif %}
+                            </div>
+
+                            <h5 class="fw-bold mb-2">{{ membership.community.name }}</h5>
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-geo-alt me-1"></i>{{ membership.community.location }}
+                            </p>
+                            <p class="text-muted mb-3">
+                                {% if membership.community.description %}
+                                    {{ membership.community.description|truncatewords:18 }}
+                                {% else %}
+                                    A ShareCircle community for sharing useful resources.
+                                {% endif %}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if membership.role == "OWNER" or membership.role == "ADMIN" %}
+                                    <a href="{% url 'manage_memberships' membership.community.id %}"
+                                       class="btn btn-success btn-sm">
+                                        <i class="bi bi-person-check me-1"></i>Manage Memberships
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-people display-4 text-muted"></i>
+                            <h5 class="fw-bold mt-3">You haven't joined a community yet.</h5>
+                            <p class="text-muted">
+                                Create your own community or join an existing one using an invitation code.
+                            </p>
+                            <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+                                <a href="{% url 'create_community' %}" class="btn btn-brand">Create Community</a>
+                                <a href="{% url 'join_community' %}" class="btn btn-outline-brand">Join Community</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- VALUE STRIP -->
+<section class="value-strip">
+    <div class="container">
+        <div class="row g-3 text-center">
+            <div class="col-12 col-md-4">
+                <div class="value-item"><i class="bi bi-wallet2"></i><span>Spend less on occasional needs</span></div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="value-item"><i class="bi bi-arrow-repeat"></i><span>Give resources more use</span></div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="value-item"><i class="bi bi-people"></i><span>Connect with your community</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section-padding" id="about">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-5">
+                <span class="section-eyebrow">OUR PURPOSE</span>
+                <h2 class="section-title">We believe access matters more than ownership.</h2>
+            </div>
+            <div class="col-lg-6 offset-lg-1">
+                <p class="section-description">
+                    Many useful things stay unused for most of their lifetime. At the same time,
+                    someone nearby may need exactly those things.
+                </p>
+                <p class="section-description">
+                    ShareCircle brings communities together so members can share resources
+                    responsibly instead of purchasing everything individually.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-padding section-soft" id="how-it-works">
+    <div class="container">
+        <div class="section-heading text-center">
+            <span class="section-eyebrow">SIMPLE BY DESIGN</span>
+            <h2 class="section-title">Sharing starts with three simple steps.</h2>
+            <p class="section-description mx-auto">
+                From joining your community to returning a borrowed item, the process is straightforward.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">01</div>
+                    <div class="process-icon"><i class="bi bi-people"></i></div>
+                    <h4>Join your community</h4>
+                    <p>Become a member of your residential society, college, workplace, or neighbourhood.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">02</div>
+                    <div class="process-icon"><i class="bi bi-box-seam"></i></div>
+                    <h4>List or discover items</h4>
+                    <p>Share resources you own or discover useful items offered by other members.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="process-card">
+                    <div class="process-number">03</div>
+                    <div class="process-icon"><i class="bi bi-arrow-left-right"></i></div>
+                    <h4>Borrow and return</h4>
+                    <p>Send a borrowing request, coordinate handover, and return the item responsibly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section-padding" id="categories">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                <span class="section-eyebrow">EXPLORE POSSIBILITIES</span>
+                <h2 class="section-title mb-2">What can you share?</h2>
+                <p class="section-description mb-0">Useful resources deserve to be used.</p>
+            </div>
+            <span class="category-note">Community-focused categories</span>
+        </div>
+
+        <div class="row g-3 mt-4">
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-green"><i class="bi bi-book"></i></div>
+                    <h5>Books & learning</h5>
+                    <p>Books, notes and study resources</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-blue"><i class="bi bi-laptop"></i></div>
+                    <h5>Electronics</h5>
+                    <p>Useful electronic devices</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-yellow"><i class="bi bi-tools"></i></div>
+                    <h5>Tools & equipment</h5>
+                    <p>Tools for everyday tasks</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-pink"><i class="bi bi-dribbble"></i></div>
+                    <h5>Sports & fitness</h5>
+                    <p>Equipment for active living</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-yellow"><i class="bi bi-cup-hot"></i></div>
+                    <h5>Kitchen items</h5>
+                    <p>Appliances and kitchen tools</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-green"><i class="bi bi-backpack"></i></div>
+                    <h5>Travel gear</h5>
+                    <p>Useful travel accessories</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-blue"><i class="bi bi-house"></i></div>
+                    <h5>Household items</h5>
+                    <p>Everyday household resources</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="category-card">
+                    <div class="category-icon category-pink"><i class="bi bi-three-dots"></i></div>
+                    <h5>Other resources</h5>
+                    <p>More useful things to share</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TRUST SECTION -->
+<section class="section-padding section-dark">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+
+            <div class="col-lg-7">
+                <span class="section-eyebrow light-eyebrow">BUILT AROUND COMMUNITY</span>
+                <h2 class="dark-section-title">Sharing works better when trust comes first.</h2>
+                <p class="dark-section-description">
+                    ShareCircle is designed around community membership, responsible borrowing,
+                    clear requests, and transparent handover and return records.
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="trust-feature">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <h5>Verified communities</h5>
+                        <p>Membership is curated by community owners and admins.</p>
+                    </div>
+                </div>
+
+                <div class="trust-feature">
+                    <i class="bi bi-clipboard-check"></i>
+                    <div>
+                        <h5>Clear request records</h5>
+                        <p>Every borrowing request is timestamped and trackable.</p>
+                    </div>
+                </div>
+
+                <div class="trust-feature">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <div>
+                        <h5>Two-sided handover</h5>
+                        <p>Owner and borrower both confirm each handover step.</p>
+                    </div>
+                </div>
+
+                <div class="trust-feature mb-0">
+                    <i class="bi bi-journal-check"></i>
+                    <div>
+                        <h5>Condition reports</h5>
+                        <p>Item condition is recorded when handing over and returning.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="section-padding">
+    <div class="container">
+        <div class="cta-section">
+            <h2>Start sharing with your community today.</h2>
+            <p>Join ShareCircle, connect with people around you, and give your resources a second life.</p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'browse_items' %}" class="btn btn-brand btn-lg">
+                    <i class="bi bi-search me-2"></i>Browse Items
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="btn btn-brand btn-lg">
+                    <i class="bi bi-person-plus me-2"></i>Create your account
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

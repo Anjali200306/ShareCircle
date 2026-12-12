@@ -1,0 +1,219 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Memberships | ShareCircle{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <!-- Page Header -->
+            <div class="mb-4">
+                <h2 class="fw-bold">Manage Community</h2>
+
+                <p class="text-muted mb-0">
+                    Community: {{ community.name }}
+                </p>
+            </div>
+
+            <!-- Pending Requests -->
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-semibold">
+                        Pending Requests
+                        <span class="badge bg-warning text-dark">
+                            {{ pending_memberships|length }}
+                        </span>
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if pending_memberships %}
+
+                        {% for membership in pending_memberships %}
+
+                            <div class="border rounded p-3 mb-3">
+
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            {{ membership.user.username }}
+                                        </h6>
+
+                                        <p class="text-muted small mb-1">
+                                            {{ membership.user.email }}
+                                        </p>
+
+                                        <small class="text-muted">
+                                            Requested:
+                                            {{ membership.joined_at|date:"d M Y, h:i A" }}
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+
+                                        <form method="POST"
+                                            action="{% url 'approve_membership' community.id membership.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                            action="{% url 'reject_membership' community.id membership.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+                            <h6 class="text-muted">
+                                No Pending Requests
+                            </h6>
+                            <p class="text-muted mb-0">
+                                No membership requests are waiting for approval.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Approved Members -->
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-semibold">
+                        Approved Community Members
+                        <span class="badge bg-success">
+                            {{ approved_memberships|length }}
+                        </span>
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if approved_memberships %}
+
+                        {% for membership in approved_memberships %}
+
+                            <div class="border rounded p-3 mb-3">
+
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            {{ membership.user.username }}
+                                        </h6>
+
+                                        <p class="text-muted small mb-1">
+                                            {{ membership.user.email }}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        {% if membership.role == "OWNER" %}
+                                            <span class="badge bg-dark">OWNER</span>
+
+                                        {% elif membership.role == "ADMIN" %}
+                                            <span class="badge bg-primary">ADMIN</span>
+
+                                        {% else %}
+                                            <span class="badge bg-secondary">MEMBER</span>
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                                {% if is_owner and membership.role != "OWNER" %}
+
+    <hr>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        {% if membership.role == "MEMBER" %}
+
+            <form method="POST"
+                action="{% url 'change_member_role' community.id membership.id 'ADMIN' %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                    class="btn btn-primary btn-sm">
+                    Promote to Admin
+                </button>
+
+            </form>
+
+        {% elif membership.role == "ADMIN" %}
+
+            <form method="POST"
+                action="{% url 'change_member_role' community.id membership.id 'MEMBER' %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                    class="btn btn-warning btn-sm">
+                    Demote to Member
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+                            <h6 class="text-muted">
+                                No Approved Members
+                            </h6>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <a href="{% url 'home' %}"
+               class="btn btn-outline-secondary">
+                Back to Home
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

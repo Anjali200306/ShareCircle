@@ -1,0 +1,270 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-3">Request to Borrow</h2>
+
+                    <p class="text-muted">
+                        You are requesting to borrow:
+                        <strong>{{ item.name }}</strong>
+                    </p>
+
+                    <p>
+                        Maximum borrowing period:
+                        <strong>{{ item.max_lending_days }} days</strong>
+                    </p>
+
+                    <hr>
+
+                    <form method="POST" id="borrowRequestForm">
+                        {% csrf_token %}
+
+                        {{ form.non_field_errors }}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+
+                                <label for="{{ field.id_for_label }}"
+                                       class="form-label">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                        <!-- Availability Checker -->
+                        <div class="mb-3">
+
+                            <button
+                                type="button"
+                                id="checkAvailabilityBtn"
+                                class="btn btn-outline-primary w-100">
+
+                                <i class="bi bi-calendar-check me-2"></i>
+                                Check Availability
+
+                            </button>
+
+                            <div
+                                id="availabilityMessage"
+                                class="mt-3"
+                                role="status"
+                                aria-live="polite">
+                            </div>
+
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button
+                            type="submit"
+                            id="submitRequestBtn"
+                            class="btn btn-success w-100"
+                            disabled>
+
+                            Submit Borrowing Request
+
+                        </button>
+
+                        <a href="{% url 'item_detail' item.id %}"
+                           class="btn btn-outline-secondary w-100 mt-2">
+
+                            Cancel
+
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const startDateInput = document.getElementById("id_start_date");
+    const endDateInput = document.getElementById("id_end_date");
+
+    const checkButton = document.getElementById(
+        "checkAvailabilityBtn"
+    );
+
+    const submitButton = document.getElementById(
+        "submitRequestBtn"
+    );
+
+    const messageBox = document.getElementById(
+        "availabilityMessage"
+    );
+
+    const form = document.getElementById("borrowRequestForm");
+
+    const availabilityUrl = "{% url 'check_item_availability' item.id %}";
+
+    let availabilityConfirmed = false;
+
+    function showMessage(message, type) {
+
+        const classes = {
+            success: "alert alert-success",
+            danger: "alert alert-danger",
+            warning: "alert alert-warning",
+            info: "alert alert-info"
+        };
+
+        messageBox.className = "mt-3 " + classes[type];
+        messageBox.textContent = message;
+    }
+
+    function resetAvailability() {
+
+        availabilityConfirmed = false;
+        submitButton.disabled = true;
+
+        messageBox.textContent = "";
+        messageBox.className = "mt-3";
+    }
+
+    checkButton.addEventListener("click", async function () {
+
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+
+        resetAvailability();
+
+        if (!startDate || !endDate) {
+
+            showMessage(
+                "Please select both start and end dates.",
+                "warning"
+            );
+
+            return;
+        }
+
+        checkButton.disabled = true;
+        checkButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span>Checking...';
+
+        showMessage(
+            "Checking item availability...",
+            "info"
+        );
+
+        try {
+
+            const params = new URLSearchParams({
+                start_date: startDate,
+                end_date: endDate
+            });
+
+            const response = await fetch(
+                availabilityUrl + "?" + params.toString(),
+                {
+                    method: "GET",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to check availability."
+                );
+            }
+
+            if (data.available) {
+
+                availabilityConfirmed = true;
+                submitButton.disabled = false;
+
+                showMessage(
+                    data.message,
+                    "success"
+                );
+
+            } else {
+
+                showMessage(
+                    data.message,
+                    "danger"
+                );
+
+            }
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Something went wrong. Please try again.",
+                "danger"
+            );
+
+        } finally {
+
+            checkButton.disabled = false;
+
+            checkButton.innerHTML =
+                '<i class="bi bi-calendar-check me-2"></i>Check Availability';
+
+        }
+
+    });
+
+    // Any date change requires a fresh availability check.
+    startDateInput.addEventListener(
+        "change",
+        resetAvailability
+    );
+
+    endDateInput.addEventListener(
+        "change",
+        resetAvailability
+    );
+
+    // Prevent submission without a successful availability check.
+    form.addEventListener("submit", function (event) {
+
+        if (!availabilityConfirmed) {
+
+            event.preventDefault();
+
+            showMessage(
+                "Please check availability before submitting your request.",
+                "warning"
+            );
+
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}
