@@ -1,9 +1,33 @@
-
 {% extends "base.html" %}
 
 {% block title %}Login | ShareCircle{% endblock %}
 
 {% block content %}
+
+<style>
+    /* Force Django form inputs to be block-level and full width on mobile */
+    #id_username, #id_password {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+    
+    /* Focus state matching your brand color */
+    #id_username:focus, #id_password:focus {
+        border-color: #174B38;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(23, 75, 56, 0.25);
+    }
+</style>
 
 <section class="auth-section py-5">
     <div class="container">
@@ -54,7 +78,7 @@
                                 {{ form.username }}
 
                                 {% for error in form.username.errors %}
-                                    <div class="text-danger small">
+                                    <div class="text-danger small mt-1">
                                         {{ error }}
                                     </div>
                                 {% endfor %}
@@ -71,7 +95,7 @@
                                 {{ form.password }}
 
                                 {% for error in form.password.errors %}
-                                    <div class="text-danger small">
+                                    <div class="text-danger small mt-1">
                                         {{ error }}
                                     </div>
                                 {% endfor %}

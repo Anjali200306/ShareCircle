@@ -1,4 +1,3 @@
-
 import secrets
 import string
 
@@ -7,8 +6,7 @@ from django.db import models
 
 
 def generate_invitation_code():
-    """Generate a random 10-character invitation code."""
-
+    """Generate a random 10-character uppercase alphanumeric code."""
     characters = string.ascii_uppercase + string.digits
 
     return "".join(
@@ -18,18 +16,11 @@ def generate_invitation_code():
 
 
 class Community(models.Model):
+    name = models.CharField(max_length=150)
 
-    name = models.CharField(
-        max_length=150
-    )
+    description = models.TextField(blank=True)
 
-    description = models.TextField(
-        blank=True
-    )
-
-    location = models.CharField(
-        max_length=255
-    )
+    location = models.CharField(max_length=255)
 
     invitation_code = models.CharField(
         max_length=10,
@@ -44,21 +35,14 @@ class Community(models.Model):
         related_name="created_communities"
     )
 
-    is_active = models.BooleanField(
-        default=True
-    )
+    is_active = models.BooleanField(default=True)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
-    updated_at = models.DateTimeField(
-        auto_now=True
-    )
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
-
 
 
 class Membership(models.Model):
@@ -101,7 +85,6 @@ class Membership(models.Model):
 
     updated_at = models.DateTimeField(auto_now=True)
 
-    
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -133,7 +116,6 @@ class Membership(models.Model):
                 name="owner_must_be_approved"
             )
         ]
-
 
     def __str__(self):
         return (

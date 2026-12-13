@@ -1,11 +1,10 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db import transaction
 
-from .models import Community, Membership
+from .models import Community, Membership, generate_invitation_code
 from .forms import CommunityCreateForm, JoinCommunityForm
 from .permissions import is_community_admin, is_community_owner
 
@@ -18,18 +17,14 @@ from .permissions import is_community_admin, is_community_owner
 def create_community(request):
 
     if request.method == "POST":
-
         form = CommunityCreateForm(request.POST)
 
         if form.is_valid():
-
             with transaction.atomic():
-
                 community = form.save(commit=False)
                 community.created_by = request.user
                 community.save()
 
-                # Community creator automatically becomes OWNER
                 Membership.objects.create(
                     user=request.user,
                     community=community,
@@ -62,11 +57,9 @@ def create_community(request):
 def join_community(request):
 
     if request.method == "POST":
-
         form = JoinCommunityForm(request.POST)
 
         if form.is_valid():
-
             invitation_code = form.cleaned_data["invitation_code"]
 
             try:
@@ -76,7 +69,6 @@ def join_community(request):
                 )
 
             except Community.DoesNotExist:
-
                 messages.error(
                     request,
                     "Invalid invitation code or community is inactive."
@@ -99,21 +91,18 @@ def join_community(request):
             if not created:
 
                 if membership.status == Membership.Status.PENDING:
-
                     messages.info(
                         request,
                         "Your membership request is already pending."
                     )
 
                 elif membership.status == Membership.Status.APPROVED:
-
                     messages.info(
                         request,
                         "You are already a member of this community."
                     )
 
                 elif membership.status == Membership.Status.REJECTED:
-
                     messages.error(
                         request,
                         "Your previous request was rejected. "
@@ -121,7 +110,6 @@ def join_community(request):
                     )
 
             else:
-
                 messages.success(
                     request,
                     f"Your request to join {community.name} "
@@ -141,10 +129,9 @@ def join_community(request):
 
 
 # =====================================================
-# 3. VIEW PENDING MEMBERSHIP REQUESTS
+# 3. MANAGE COMMUNITY MEMBERSHIPS
 # =====================================================
 
-@login_required
 @login_required
 def manage_memberships(request, community_id):
 
@@ -154,41 +141,105 @@ def manage_memberships(request, community_id):
         is_active=True
     )
 
-    # Only approved OWNER and ADMIN can access this page
+    # Only approved OWNER and ADMIN can access this page.
     if not is_community_admin(request.user, community):
-
         messages.error(
             request,
             "You do not have permission to manage this community."
         )
-
         return redirect("home")
 
-    # Get pending membership requests
     pending_memberships = Membership.objects.filter(
         community=community,
         status=Membership.Status.PENDING
     ).select_related("user").order_by("joined_at")
 
-    # Get approved community members
     approved_memberships = Membership.objects.filter(
         community=community,
         status=Membership.Status.APPROVED
     ).select_related("user").order_by("user__username")
 
+    owner = is_community_owner(request.user, community)
+
+    # Only the owner receives the invitation code in the template context.
+    context = {
+        "community": community,
+        "pending_memberships": pending_memberships,
+        "approved_memberships": approved_memberships,
+        "is_owner": owner,
+    }
+
+    if owner:
+        context["invitation_code"] = community.invitation_code
+
+        context["whatsapp_message"] = (
+            f"Join my ShareCircle community: {community.name}. "
+            f"Use this invitation code: {community.invitation_code}"
+        )
+
     return render(
         request,
         "communities/manage_memberships.html",
-        {
-            "community": community,
-            "pending_memberships": pending_memberships,
-            "approved_memberships": approved_memberships,
-            "is_owner": is_community_owner(request.user, community)
-        }
+        context
     )
 
+
 # =====================================================
-# 4. APPROVE MEMBERSHIP REQUEST
+# 4. REGENERATE INVITATION CODE - OWNER ONLY
+# =====================================================
+
+@login_required
+@require_POST
+def regenerate_invitation_code(request, community_id):
+
+    with transaction.atomic():
+
+        community = get_object_or_404(
+            Community.objects.select_for_update(),
+            id=community_id,
+            is_active=True
+        )
+
+        # Admins and ordinary members are not allowed.
+        if not is_community_owner(request.user, community):
+            messages.error(
+                request,
+                "Only the community owner can regenerate the invitation code."
+            )
+
+            return redirect(
+                "manage_memberships",
+                community_id=community.id
+            )
+
+        # Generate a code that is not already assigned to another community.
+        new_code = generate_invitation_code()
+
+        while Community.objects.filter(
+            invitation_code=new_code
+        ).exists():
+            new_code = generate_invitation_code()
+
+        community.invitation_code = new_code
+
+        community.save(
+            update_fields=["invitation_code", "updated_at"]
+        )
+
+    messages.success(
+        request,
+        "Your invitation code has been regenerated. "
+        "The previous code is no longer valid."
+    )
+
+    return redirect(
+        "manage_memberships",
+        community_id=community.id
+    )
+
+
+# =====================================================
+# 5. APPROVE MEMBERSHIP REQUEST
 # =====================================================
 
 @login_required
@@ -202,12 +253,10 @@ def approve_membership(request, community_id, membership_id):
     )
 
     if not is_community_admin(request.user, community):
-
         messages.error(
             request,
             "You do not have permission to approve requests."
         )
-
         return redirect("home")
 
     with transaction.atomic():
@@ -219,14 +268,11 @@ def approve_membership(request, community_id, membership_id):
             status=Membership.Status.PENDING
         )
 
-        # Prevent users from approving their own requests
         if membership.user_id == request.user.id:
-
             messages.error(
                 request,
                 "You cannot approve your own membership request."
             )
-
             return redirect(
                 "manage_memberships",
                 community_id=community.id
@@ -250,7 +296,7 @@ def approve_membership(request, community_id, membership_id):
 
 
 # =====================================================
-# 5. REJECT MEMBERSHIP REQUEST
+# 6. REJECT MEMBERSHIP REQUEST
 # =====================================================
 
 @login_required
@@ -264,12 +310,10 @@ def reject_membership(request, community_id, membership_id):
     )
 
     if not is_community_admin(request.user, community):
-
         messages.error(
             request,
             "You do not have permission to reject requests."
         )
-
         return redirect("home")
 
     with transaction.atomic():
@@ -281,14 +325,11 @@ def reject_membership(request, community_id, membership_id):
             status=Membership.Status.PENDING
         )
 
-        # Prevent users from rejecting their own requests
         if membership.user_id == request.user.id:
-
             messages.error(
                 request,
                 "You cannot reject your own membership request."
             )
-
             return redirect(
                 "manage_memberships",
                 community_id=community.id
@@ -310,15 +351,15 @@ def reject_membership(request, community_id, membership_id):
         community_id=community.id
     )
 
+
 # =====================================================
-# 6. CHANGE COMMUNITY MEMBER ROLE
+# 7. CHANGE COMMUNITY MEMBER ROLE - OWNER ONLY
 # =====================================================
 
 @login_required
 @require_POST
 def change_member_role(request, community_id, membership_id, new_role):
 
-    # Only allow MEMBER and ADMIN as target roles
     allowed_roles = [
         Membership.Role.MEMBER,
         Membership.Role.ADMIN
@@ -339,25 +380,20 @@ def change_member_role(request, community_id, membership_id, new_role):
 
     with transaction.atomic():
 
-        # Lock the community to serialize role changes
         community = Community.objects.select_for_update().get(
             id=community.id
         )
 
-        # Only the approved OWNER can change roles
         if not is_community_owner(request.user, community):
-
             messages.error(
                 request,
                 "Only the community OWNER can change member roles."
             )
-
             return redirect(
                 "manage_memberships",
                 community_id=community.id
             )
 
-        # Lock the target membership
         membership = get_object_or_404(
             Membership.objects.select_for_update(),
             id=membership_id,
@@ -365,35 +401,27 @@ def change_member_role(request, community_id, membership_id, new_role):
             status=Membership.Status.APPROVED
         )
 
-        # Prevent changing the OWNER's role
         if membership.role == Membership.Role.OWNER:
-
             messages.error(
                 request,
                 "The community OWNER role cannot be changed here."
             )
-
             return redirect(
                 "manage_memberships",
                 community_id=community.id
             )
 
-        # Prevent unnecessary role updates
         if membership.role == new_role:
-
             messages.info(
                 request,
                 "The member already has this role."
             )
-
             return redirect(
                 "manage_memberships",
                 community_id=community.id
             )
 
-        # Update the member's role
         old_role = membership.role
-
         membership.role = new_role
 
         membership.save(

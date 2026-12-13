@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Manage Memberships | ShareCircle{% endblock %}
@@ -19,12 +18,136 @@
                 </p>
             </div>
 
+            <!-- Django Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- OWNER INVITATION CODE -->
+            {% if is_owner %}
+
+                <div class="card shadow-sm border-0 mb-4">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-ticket-perforated me-2"></i>
+                                    Community Invitation Code
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    Share this code with people you want
+                                    to invite to your community.
+                                </p>
+                            </div>
+
+                            <span class="badge bg-success align-self-start">
+                                Owner Access
+                            </span>
+
+                        </div>
+
+                        <div class="bg-light border rounded-3 p-3 mb-3 text-center">
+
+                            <div class="text-muted small mb-2">
+                                YOUR CURRENT INVITATION CODE
+                            </div>
+
+                            <div id="invitationCode"
+                                 class="fs-2 fw-bold text-primary"
+                                 style="letter-spacing: 4px; overflow-wrap: anywhere;">
+                                {{ invitation_code }}
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 mb-3">
+
+                            <!-- Copy Code -->
+                            <button type="button"
+                                    class="btn btn-outline-primary flex-fill"
+                                    id="copyInvitationCode">
+
+                                <i class="bi bi-clipboard me-1"></i>
+                                Copy Code
+
+                            </button>
+
+                            <!-- WhatsApp Share -->
+                            <a href="https://wa.me/?text={{ whatsapp_message|urlencode }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-success flex-fill">
+
+                                <i class="bi bi-whatsapp me-1"></i>
+                                Share on WhatsApp
+
+                            </a>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- Regenerate Code -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                            <div>
+                                <h6 class="fw-semibold mb-1">
+                                    Regenerate Invitation Code
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+                                    The previous code will stop working.
+                                    Existing members will not be affected.
+                                </p>
+                            </div>
+
+                            <form method="POST"
+                                  action="{% url 'regenerate_invitation_code' community.id %}"
+                                  onsubmit="return confirm('Are you sure you want to regenerate this invitation code? The old code will immediately become invalid.');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger">
+
+                                    <i class="bi bi-arrow-clockwise me-1"></i>
+                                    Regenerate Code
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            {% endif %}
+
+
             <!-- Pending Requests -->
             <div class="card shadow-sm border-0 mb-4">
 
                 <div class="card-header bg-white py-3">
                     <h5 class="mb-0 fw-semibold">
                         Pending Requests
+
                         <span class="badge bg-warning text-dark">
                             {{ pending_memberships|length }}
                         </span>
@@ -59,21 +182,21 @@
                                     <div class="d-flex gap-2">
 
                                         <form method="POST"
-                                            action="{% url 'approve_membership' community.id membership.id %}">
+                                              action="{% url 'approve_membership' community.id membership.id %}">
                                             {% csrf_token %}
 
                                             <button type="submit"
-                                                class="btn btn-success btn-sm">
+                                                    class="btn btn-success btn-sm">
                                                 Approve
                                             </button>
                                         </form>
 
                                         <form method="POST"
-                                            action="{% url 'reject_membership' community.id membership.id %}">
+                                              action="{% url 'reject_membership' community.id membership.id %}">
                                             {% csrf_token %}
 
                                             <button type="submit"
-                                                class="btn btn-danger btn-sm">
+                                                    class="btn btn-danger btn-sm">
                                                 Reject
                                             </button>
                                         </form>
@@ -92,6 +215,7 @@
                             <h6 class="text-muted">
                                 No Pending Requests
                             </h6>
+
                             <p class="text-muted mb-0">
                                 No membership requests are waiting for approval.
                             </p>
@@ -102,12 +226,14 @@
                 </div>
             </div>
 
+
             <!-- Approved Members -->
             <div class="card shadow-sm border-0 mb-4">
 
                 <div class="card-header bg-white py-3">
                     <h5 class="mb-0 fw-semibold">
                         Approved Community Members
+
                         <span class="badge bg-success">
                             {{ approved_memberships|length }}
                         </span>
@@ -136,13 +262,23 @@
 
                                     <div>
                                         {% if membership.role == "OWNER" %}
-                                            <span class="badge bg-dark">OWNER</span>
+
+                                            <span class="badge bg-dark">
+                                                OWNER
+                                            </span>
 
                                         {% elif membership.role == "ADMIN" %}
-                                            <span class="badge bg-primary">ADMIN</span>
+
+                                            <span class="badge bg-primary">
+                                                ADMIN
+                                            </span>
 
                                         {% else %}
-                                            <span class="badge bg-secondary">MEMBER</span>
+
+                                            <span class="badge bg-secondary">
+                                                MEMBER
+                                            </span>
+
                                         {% endif %}
                                     </div>
 
@@ -150,43 +286,43 @@
 
                                 {% if is_owner and membership.role != "OWNER" %}
 
-    <hr>
+                                    <hr>
 
-    <div class="d-flex flex-wrap gap-2">
+                                    <div class="d-flex flex-wrap gap-2">
 
-        {% if membership.role == "MEMBER" %}
+                                        {% if membership.role == "MEMBER" %}
 
-            <form method="POST"
-                action="{% url 'change_member_role' community.id membership.id 'ADMIN' %}">
+                                            <form method="POST"
+                                                  action="{% url 'change_member_role' community.id membership.id 'ADMIN' %}">
 
-                {% csrf_token %}
+                                                {% csrf_token %}
 
-                <button type="submit"
-                    class="btn btn-primary btn-sm">
-                    Promote to Admin
-                </button>
+                                                <button type="submit"
+                                                        class="btn btn-primary btn-sm">
+                                                    Promote to Admin
+                                                </button>
 
-            </form>
+                                            </form>
 
-        {% elif membership.role == "ADMIN" %}
+                                        {% elif membership.role == "ADMIN" %}
 
-            <form method="POST"
-                action="{% url 'change_member_role' community.id membership.id 'MEMBER' %}">
+                                            <form method="POST"
+                                                  action="{% url 'change_member_role' community.id membership.id 'MEMBER' %}">
 
-                {% csrf_token %}
+                                                {% csrf_token %}
 
-                <button type="submit"
-                    class="btn btn-warning btn-sm">
-                    Demote to Member
-                </button>
+                                                <button type="submit"
+                                                        class="btn btn-warning btn-sm">
+                                                    Demote to Member
+                                                </button>
 
-            </form>
+                                            </form>
 
-        {% endif %}
+                                        {% endif %}
 
-    </div>
+                                    </div>
 
-{% endif %}
+                                {% endif %}
 
                             </div>
 
@@ -205,9 +341,11 @@
                 </div>
             </div>
 
+
             <!-- Back Button -->
             <a href="{% url 'home' %}"
                class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
                 Back to Home
             </a>
 
@@ -215,5 +353,65 @@
     </div>
 
 </div>
+
+
+<!-- Copy Invitation Code -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const copyButton = document.getElementById("copyInvitationCode");
+    const codeElement = document.getElementById("invitationCode");
+
+    if (!copyButton || !codeElement) {
+        return;
+    }
+
+    copyButton.addEventListener("click", async function () {
+
+        const invitationCode = codeElement.textContent.trim();
+
+        try {
+
+            await navigator.clipboard.writeText(invitationCode);
+
+            copyButton.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> Copied!';
+
+            copyButton.classList.remove("btn-outline-primary");
+            copyButton.classList.add("btn-primary");
+
+        } catch (error) {
+
+            const temporaryInput = document.createElement("textarea");
+
+            temporaryInput.value = invitationCode;
+            temporaryInput.style.position = "fixed";
+            temporaryInput.style.opacity = "0";
+
+            document.body.appendChild(temporaryInput);
+
+            temporaryInput.select();
+
+            const copied = document.execCommand("copy");
+
+            temporaryInput.remove();
+
+            if (copied) {
+
+                copyButton.innerHTML =
+                    '<i class="bi bi-check-circle me-1"></i> Copied!';
+
+            } else {
+
+                alert("Unable to copy automatically. Please copy the code manually.");
+
+            }
+
+        }
+
+    });
+
+});
+</script>
 
 {% endblock %}
